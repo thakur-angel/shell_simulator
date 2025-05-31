@@ -26,7 +26,12 @@ void add_history(const struct pish_arg *arg) {
     if (!(*pish_history_path)) {
         set_history_path();
     }
-    // TODO
+    if(arg == NULL){
+        return;
+    }
+    FILE *file = fopen(pish_history_path, "w");
+    fprintf(arg->argv);
+    fclose(file);
 }
 
 /*
@@ -46,7 +51,15 @@ void print_history() {
     if (!(*pish_history_path)) {
         set_history_path();
     }
-    // TODO
+   FILE *file = fopen(pish_history_path, "r");
+   char *line[MAX_COMMAND_LENGTH];
+   int i = 1;
+   while(fgets(line, sizeof(line), file) != NULL){
+        printf("%d", i);
+        i++;
+        printf("%s", line);
+   }
+   fclose(file);
 }
 
 /*
@@ -56,5 +69,6 @@ void clear_history() {
     if (!(*pish_history_path)) {
         set_history_path();
     }
-    // TODO
+    FILE *file = fopen(pish_history_path, "w+");
+    fclose(file);
 }

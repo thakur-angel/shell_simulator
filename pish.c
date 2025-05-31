@@ -17,6 +17,11 @@
 static int script_mode = 0;
 
 /*
+ * Stores the previous directory
+ */
+static char* prev_dir = "";
+
+/*
  * Prints a prompt IF NOT in script mode (see script_mode global flag).
  */
 void prompt(void) {
@@ -46,7 +51,14 @@ void usage_error(void) {
  * @param arg       Broken down args will be stored here
  */
 void parse_command(char *command, struct pish_arg *arg) {
-    // TODO
+    int i = 0;
+    char *token = strtok(command, " ");
+    while(token != NULL){
+        arg->argv[i] = token;
+        token = (NULL, " ");
+        i++;
+    }
+    arg->argv[i] = NULL;
 }
 
 /*
@@ -59,7 +71,53 @@ void parse_command(char *command, struct pish_arg *arg) {
  * If NOT in script mode, add the command to history file.
  */
 void run(struct pish_arg *arg) {
-    // TODO
+    if(arg == NULL || arg->argc = 0){
+        return;
+    }
+    if(arg->argv[0] == "exit"){
+        //exit
+        if(argc != 1){
+            usage_error();
+        }
+        else{
+            exit(EXIT_SUCCESS);
+        }
+    }
+    else if(arg->argv[0] == "history"){
+        //history
+
+        
+    }   
+    else if(arg->argv[0] == "cd"){
+        //cd
+        if(argc != 2){
+            usage_error();
+        }
+        else{
+            //store current path
+            char ch*[MAX_COMMAND_LENGTH];
+            char *current_dir = getcwd(ch, MAX_COMMAND_LENGTH);
+            //print prev
+            if(arg->argv[1] == "-"){
+                if(prev_dir = ""){
+                    printf("%s", current_dir);
+                }
+                else{
+                    printf("%s", prev_dir);
+                }
+                return;
+            }
+            int success = chdir(arg->argv[1]);
+            //error handling
+            if(success = -1){
+                perror("cd");
+            }
+            prev_dir = current_dir;
+        }
+    }
+    else{
+        //create child process
+    }
 }
 
 /*

@@ -84,9 +84,18 @@ void run(struct pish_arg *arg) {
         }
     }
     else if(arg->argv[0] == "history"){
-        //history
-
-        
+        if(argc == 1){
+            print_history();
+        }
+        else{
+            if(arg->argv[1] == "-c"){
+                clear_history();
+            }
+            else{
+                usage_error();
+            }
+        }
+        print_history() //from pish_history.c
     }   
     else if(arg->argv[0] == "cd"){
         //cd
@@ -116,7 +125,20 @@ void run(struct pish_arg *arg) {
         }
     }
     else{
-        //create child process
+        //creates child process
+        pid_t pid = fork();
+
+        if(pid == 0){
+            execvp(arg->argv[0], argc->argv;);
+            perror("");
+            return;
+        }
+        else if(pid > 0){
+            wait();
+        }
+        else{
+            perror("fork");
+        }
     }
 }
 
@@ -129,7 +151,17 @@ void run(struct pish_arg *arg) {
  * Assume that each command never exceeds MAX_COMMAND_LENGTH-1 chars.
  */
 int pish(FILE *fp) {
-    // TODO
+    while(!feof(fp)){
+        if(!script_mode){
+            prompt();
+        }
+        char *command[MAX_COMMAND_LENGTH];
+        fgets(command, MAX_COMMAND_LENGTH, fp);
+        command = strtok(command, "\n");
+        struct pish_arg *arg;
+        parse_command(command, arg);
+        run(arg);
+    }
     return 0;
 }
 
@@ -144,6 +176,17 @@ int pish(FILE *fp) {
  * - If there are more arguments, call usage_error() and exit with status 1.
  */
 int main(int argc, char *argv[]) {
-    // TODO
+    if(argc == 1){
+        script_mode = 0;
+        pish(stdin);
+    }
+    else if(argc == 2){
+        script_mode = 1;
+        pish(argv[1]);
+    }
+    else(argc > 2){
+        usage_error();
+        return 1;
+    }
     return EXIT_SUCCESS;
 }

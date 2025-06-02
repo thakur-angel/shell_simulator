@@ -130,7 +130,7 @@ void run(struct pish_arg *arg) {
 
         if(pid == 0){
             execvp(arg->argv[0], arg->argv);
-            perror("");
+            perror(arg->argv[0]);
             return;
         }
         else if(pid > 0){

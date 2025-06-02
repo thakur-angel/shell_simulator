@@ -110,9 +110,11 @@ void run(struct pish_arg *arg) {
             if(strcmp(arg->argv[1], "-") == 0){
                 if(prev_dir == NULL){
                     printf("%s", current_dir);
+                    printf("\n");
                 }
                 else{
                     printf("%s", prev_dir);
+                    printf("\n");
                 }
                 return;
             }

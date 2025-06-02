@@ -89,16 +89,15 @@ void run(struct pish_arg *arg) {
             print_history();
         }
         else{
-            if(strcmp(arg->argv[1], "-c") == 0){
+            if(strcmp(arg->argv[1], "-c") == 0 && arg->argc == 2){
                 clear_history();
             }
             else{
                 usage_error();
             }
         }
-        print_history(); //from pish_history.c
     }   
-    else if(strcmp(arg->argv[0], "cd")){
+    else if(strcmp(arg->argv[0], "cd") == 0){
         //cd
         if(arg->argc != 2){
             usage_error();
@@ -154,9 +153,7 @@ void run(struct pish_arg *arg) {
 int pish(FILE *fp) {
     char command[MAX_COMMAND_LENGTH];
     while(fgets(command, MAX_COMMAND_LENGTH, fp) != NULL){
-        if(!script_mode){
-            prompt();
-        }
+        prompt();
         fgets(command, MAX_COMMAND_LENGTH, fp);
         strtok(command, "\n");
         struct pish_arg arg;

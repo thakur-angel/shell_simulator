@@ -131,13 +131,14 @@ void run(struct pish_arg *arg) {
         if(pid == 0){
             execvp(arg->argv[0], arg->argv);
             perror(arg->argv[0]);
-            return;
+            exit(0);
         }
         else if(pid > 0){
             wait(NULL);
         }
         else{
             perror("fork");
+            return;
         }
     }
 }

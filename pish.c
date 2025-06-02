@@ -115,6 +115,10 @@ void run(struct pish_arg *arg) {
                 else{
                     printf("%s", prev_dir);
                     printf("\n");
+                    int success = chdir(prev_dir);
+                    if(success == -1){
+                        perror("cd");
+                    }
                 }
                 return;
             }
@@ -122,6 +126,7 @@ void run(struct pish_arg *arg) {
             //error handling
             if(success == -1){
                 perror("cd");
+                return;
             }
             strcpy(prev_dir, current_dir);
         }

@@ -152,9 +152,11 @@ void run(struct pish_arg *arg) {
  */
 int pish(FILE *fp) {
     char command[MAX_COMMAND_LENGTH];
-    while(fgets(command, MAX_COMMAND_LENGTH, fp) != NULL){
+    while(1){
         prompt();
-        fgets(command, MAX_COMMAND_LENGTH, fp);
+        if(fgets(command, MAX_COMMAND_LENGTH, fp) == NULL){
+            break;
+        }
         strtok(command, "\n");
         struct pish_arg arg;
         parse_command(command, &arg);

@@ -75,6 +75,7 @@ void run(struct pish_arg *arg) {
     if(arg == NULL || arg->argc == 0){
         return;
     }
+    add_history(arg);
     if(strcmp(arg->argv[0], "exit") == 0){
         //exit
         if(arg->argc != 1){

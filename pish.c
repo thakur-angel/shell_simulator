@@ -119,6 +119,7 @@ void run(struct pish_arg *arg) {
                     if(success == -1){
                         perror("cd");
                     }
+                    strcpy(prev_dir, current_dir);
                 }
                 return;
             }

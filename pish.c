@@ -192,6 +192,7 @@ int main(int argc, char *argv[]) {
         fclose(fp);
     }
     else{
+        printf("%s", "This one");
         usage_error();
         return 1;
     }

@@ -75,7 +75,6 @@ void print_history() {
         printf(" ");
         i++;
         printf("%s", line);
-        printf("\n");
    }
    fclose(file);
 }

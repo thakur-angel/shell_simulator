@@ -19,7 +19,7 @@ static int script_mode = 0;
 /*
  * Stores the previous directory
  */
-static char* prev_dir = "";
+static char prev_dir[4096];
 
 /*
  * Prints a prompt IF NOT in script mode (see script_mode global flag).
@@ -55,10 +55,11 @@ void parse_command(char *command, struct pish_arg *arg) {
     char *token = strtok(command, " ");
     while(token != NULL){
         arg->argv[i] = token;
-        token = (NULL, " ");
+        token = strtok(NULL, " ");
         i++;
     }
     arg->argv[i] = NULL;
+    arg->argc = i;
 }
 
 /*
@@ -71,44 +72,44 @@ void parse_command(char *command, struct pish_arg *arg) {
  * If NOT in script mode, add the command to history file.
  */
 void run(struct pish_arg *arg) {
-    if(arg == NULL || arg->argc = 0){
+    if(arg == NULL || arg->argc == 0){
         return;
     }
-    if(arg->argv[0] == "exit"){
+    if(strcmp(arg->argv[0], "exit") == 0){
         //exit
-        if(argc != 1){
+        if(arg->argc != 1){
             usage_error();
         }
         else{
             exit(EXIT_SUCCESS);
         }
     }
-    else if(arg->argv[0] == "history"){
-        if(argc == 1){
+    else if(strcmp(arg->argv[0], "history") == 0){
+        if(arg->argc == 1){
             print_history();
         }
         else{
-            if(arg->argv[1] == "-c"){
+            if(strcmp(arg->argv[1], "-c") == 0){
                 clear_history();
             }
             else{
                 usage_error();
             }
         }
-        print_history() //from pish_history.c
+        print_history(); //from pish_history.c
     }   
-    else if(arg->argv[0] == "cd"){
+    else if(strcmp(arg->argv[0], "cd")){
         //cd
-        if(argc != 2){
+        if(arg->argc != 2){
             usage_error();
         }
         else{
             //store current path
-            char ch*[MAX_COMMAND_LENGTH];
+            char ch[MAX_COMMAND_LENGTH];
             char *current_dir = getcwd(ch, MAX_COMMAND_LENGTH);
             //print prev
-            if(arg->argv[1] == "-"){
-                if(prev_dir = ""){
+            if(strcmp(arg->argv[1], "-") == 0){
+                if(prev_dir == NULL){
                     printf("%s", current_dir);
                 }
                 else{
@@ -118,10 +119,10 @@ void run(struct pish_arg *arg) {
             }
             int success = chdir(arg->argv[1]);
             //error handling
-            if(success = -1){
+            if(success == -1){
                 perror("cd");
             }
-            prev_dir = current_dir;
+            strcpy(prev_dir, current_dir);
         }
     }
     else{
@@ -129,12 +130,12 @@ void run(struct pish_arg *arg) {
         pid_t pid = fork();
 
         if(pid == 0){
-            execvp(arg->argv[0], argc->argv;);
+            execvp(arg->argv[0], arg->argv);
             perror("");
             return;
         }
         else if(pid > 0){
-            wait();
+            wait(NULL);
         }
         else{
             perror("fork");
@@ -151,16 +152,16 @@ void run(struct pish_arg *arg) {
  * Assume that each command never exceeds MAX_COMMAND_LENGTH-1 chars.
  */
 int pish(FILE *fp) {
-    while(!feof(fp)){
+    char command[MAX_COMMAND_LENGTH];
+    while(fgets(command, MAX_COMMAND_LENGTH, fp) != NULL){
         if(!script_mode){
             prompt();
         }
-        char *command[MAX_COMMAND_LENGTH];
         fgets(command, MAX_COMMAND_LENGTH, fp);
-        command = strtok(command, "\n");
-        struct pish_arg *arg;
-        parse_command(command, arg);
-        run(arg);
+        strtok(command, "\n");
+        struct pish_arg arg;
+        parse_command(command, &arg);
+        run(&arg);
     }
     return 0;
 }
@@ -182,9 +183,15 @@ int main(int argc, char *argv[]) {
     }
     else if(argc == 2){
         script_mode = 1;
-        pish(argv[1]);
+        FILE *fp = fopen(argv[1], "r");
+        if(fp == NULL){
+            perror(argv[1]);
+            return 1; 
+        }
+        pish(fp);
+        fclose(fp);
     }
-    else(argc > 2){
+    else{
         usage_error();
         return 1;
     }
